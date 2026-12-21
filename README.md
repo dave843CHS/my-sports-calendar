@@ -1,6 +1,6 @@
 # My Sports Calendar
 
-A zero-dependency Python 3.12 script that pulls upcoming schedules and TV/streaming broadcast info from ESPN's public JSON API and generates a single master `.ics` calendar (`my-sports.ics`) for Fastmail Calendar, updated daily via GitHub Actions.
+A zero-dependency Python 3.12 script that pulls upcoming schedules and TV/streaming broadcast info from ESPN's public JSON API and generates a single master `.ics` calendar (`my-sports.ics`), updated daily via GitHub Actions.
 
 ## Supported Leagues & Series
 
@@ -12,7 +12,7 @@ A zero-dependency Python 3.12 script that pulls upcoming schedules and TV/stream
 
 ### 1. Push to GitHub
 
-Create a **public** GitHub repository (required for a permanent, unauthenticated raw URL that Fastmail can poll) and push these files to `main`:
+Create a **public** GitHub repository (required for a permanent, unauthenticated raw URL) and push these files to `main`:
 
 - `config.json`
 - `generate_ics.py`
@@ -34,7 +34,6 @@ Make sure **Settings → Actions → General → Workflow permissions** allows *
 
 Update `config.json` with each team's ESPN abbreviation or numeric ESPN team ID, and toggle `"f1"` to `true` or `false`. Pushing changes on `main` to `config.json` or `generate_ics.py` automatically triggers the GitHub Action.
 
-In the default `config.json`, Ohio State uses numeric ESPN team ID `"194"` across `ncaaf`, `ncaab`, and `ncaaw` to avoid ambiguity (`OSU` collides with Ohio State Newark in college football).
 
 To run or test locally:
 
@@ -53,13 +52,6 @@ Once the **Update Sports Calendar** workflow finishes (scheduled daily at `0 11 
 ```text
 https://raw.githubusercontent.com/<your-username>/<your-repo>/main/my-sports.ics
 ```
-
-### 4. Subscribe in Fastmail
-
-1. Open Fastmail and go to **Settings → Calendars**.
-2. Click **Add subscription**.
-3. Paste your raw GitHub URL (`https://raw.githubusercontent.com/.../my-sports.ics`).
-4. Save — Fastmail refreshes the subscription on its polling schedule (`REFRESH-INTERVAL` / `X-PUBLISHED-TTL` set to 12 hours).
 
 ## Looking Up ESPN Team Abbreviations
 
