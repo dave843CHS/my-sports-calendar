@@ -1,0 +1,109 @@
+name: Update Sports Calendar
+
+on:
+  schedule:
+    # 6:00 AM EST (7:00 AM EDT during daylight saving time)
+    - cron: "0 11 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - "config.json"
+      - "generate_ics.py"
+      - "test_generate_ics.py"
+      - ".github/workflows/update-calendar.yml"
+  workflow_dispatch:
+
+# Deny all GITHUB_TOKEN scopes by default; grant only what the job needs below.
+permissions: {}
+
+# Serialize overlapping cron, push, and manual runs so git pushes never collide.
+concurrency:
+  group: update-sports-calendar-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-calendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: python3 -m unittest -v test_generate_ics.py
+
+      - name: Generate my-sports.ics
+        id: generate
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! output="$(python3 generate_ics.py 2>&1)"; then
+            printf '%s\n' "$output"
+            echo "::error::generate_ics.py failed; existing my-sports.ics was left untouched."
+            {
+              echo "### Calendar Update Failed"
+              echo '```text'
+              printf '%s\n' "$output"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          printf '%s\n' "$output"
+
+          # Sanity-check generated calendar boundaries (stripping CRLF) before staging.
+          if [[ ! -s my-sports.ics ]] || [[ "$(head -n 1 my-sports.ics | tr -d '\r')" != "BEGIN:VCALENDAR" ]]; then
+            echo "::error::Generated my-sports.ics is empty or missing BEGIN:VCALENDAR header."
+            exit 1
+          fi
+          if [[ "$(tail -n 1 my-sports.ics | tr -d '\r')" != "END:VCALENDAR" ]]; then
+            echo "::error::Generated my-sports.ics is missing END:VCALENDAR trailer."
+            exit 1
+          fi
+
+          event_count="$(grep -c '^BEGIN:VEVENT' my-sports.ics || true)"
+          echo "event_count=${event_count}" >> "$GITHUB_OUTPUT"
+          echo "::notice::Generated my-sports.ics with ${event_count} upcoming event(s)."
+
+      - name: Commit and push if changed
+        shell: bash
+        env:
+          EVENT_COUNT: ${{ steps.generate.outputs.event_count }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$(git status --porcelain -- my-sports.ics)" ]]; then
+            echo "No changes to my-sports.ics."
+            echo "### Calendar Up to Date (${EVENT_COUNT} upcoming events)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add my-sports.ics
+          git diff --cached --stat -- my-sports.ics
+          git commit -m "chore: update my-sports.ics (${EVENT_COUNT} events)"
+
+          if ! git pull --rebase origin main; then
+            git rebase --abort || true
+            echo "::error::Rebase onto origin/main failed while updating my-sports.ics. Resolve conflicts on main and re-run."
+            exit 1
+          fi
+
+          if ! git push origin HEAD:main; then
+            echo "::error::Push to origin/main failed. Verify Settings -> Actions -> General -> Workflow permissions allows Read and write permissions, and check branch protection rules."
+            exit 1
+          fi
+
+          echo "### Calendar Updated (${EVENT_COUNT} upcoming events)" >> "$GITHUB_STEP_SUMMARY"

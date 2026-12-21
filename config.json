@@ -1,0 +1,16 @@
+{
+  "calendar_name": "My Sports",
+  "teams": {
+    "nfl": ["CIN", "CLE"],
+    "nba": ["CLE"],
+    "mlb": ["CIN", "CLE"],
+    "nhl": ["CBJ"],
+    "mls": ["CLB"],
+    "ncaaf": ["194"],
+    "ncaab": ["194"],
+    "ncaaw": ["194"]
+  },
+  "series": {
+    "f1": true
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "My Sports Calendar",
+  "description": "Zero-dependency Python generator and GitHub Actions workflow that publishes a master my-sports.ics feed for Fastmail Calendar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
