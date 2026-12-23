@@ -490,18 +490,15 @@ export default function App() {
               Event formatting preview
             </h2>
             <p className="text-sm text-slate-600">
-              Titles stay clean and scannable with the broadcast network placed in{' '}
-              <code className="font-mono text-xs text-slate-900">LOCATION</code> and full context in{' '}
+              Titles stay clean and scannable with no{' '}
+              <code className="font-mono text-xs text-slate-900">LOCATION</code> field — venue and{' '}
+              <code className="font-mono text-xs text-slate-900">Watch</code> info live in{' '}
               <code className="font-mono text-xs text-slate-900">DESCRIPTION</code>.
             </p>
             <div className="divide-y divide-slate-100 border-t border-slate-100 text-sm">
               <div className="grid grid-cols-[110px_1fr] gap-3 py-2.5">
                 <span className="font-mono text-xs text-slate-500">SUMMARY</span>
                 <span className="font-medium text-slate-900">NFL: KC @ BUF</span>
-              </div>
-              <div className="grid grid-cols-[110px_1fr] gap-3 py-2.5">
-                <span className="font-mono text-xs text-slate-500">LOCATION</span>
-                <span className="text-slate-700">CBS / Paramount+</span>
               </div>
               <div className="grid grid-cols-[110px_1fr] gap-3 py-2.5">
                 <span className="font-mono text-xs text-slate-500">DESCRIPTION</span>

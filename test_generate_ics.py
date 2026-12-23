@@ -25,7 +25,6 @@ class TestIcsFormatting(unittest.TestCase):
             start_utc=datetime(2027, 11, 7, 17, 0, tzinfo=timezone.utc),
             end_utc=datetime(2027, 11, 7, 19, 0, tzinfo=timezone.utc),
             summary="F1: São Paulo Grand Prix, Special; Test",
-            location="ESPN / F1 TV",
             description=(
                 "São Paulo Grand Prix\n"
                 "Circuit: Autódromo José Carlos Pace (São Paulo, Brazil)\n"
@@ -186,10 +185,12 @@ class TestDeduplicationAndCompetitors(unittest.TestCase):
             self.assertEqual(exit_code, 0)
             with out_path.open("r", encoding="utf-8", newline="") as handle:
                 ics = handle.read()
+            unfolded = ics.replace("\r\n ", "")
             self.assertEqual(ics.count("BEGIN:VEVENT"), 1)
             self.assertIn("UID:nfl-401999999@mysports\r\n", ics)
             self.assertIn("SUMMARY:NFL: CLE @ CIN\r\n", ics)
-            self.assertIn("LOCATION:CBS\r\n", ics)
+            self.assertNotIn("LOCATION:", unfolded)
+            self.assertIn("Watch: CBS", unfolded)
 
     def test_one_broken_league_does_not_abort_calendar_build(self) -> None:
         future_start = (datetime.now(timezone.utc) + timedelta(days=14)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -238,10 +239,12 @@ class TestDeduplicationAndCompetitors(unittest.TestCase):
             self.assertEqual(exit_code, 0)
             with out_path.open("r", encoding="utf-8", newline="") as handle:
                 ics = handle.read()
+            unfolded = ics.replace("\r\n ", "")
             self.assertEqual(ics.count("BEGIN:VEVENT"), 1)
             self.assertIn("SUMMARY:NBA: Celtics @ Cavaliers\r\n", ics)
-            self.assertIn("LOCATION:ESPN\r\n", ics)
-            self.assertIn("Venue: Rocket Arena (Cleveland\\, OH)", ics)
+            self.assertNotIn("LOCATION:", unfolded)
+            self.assertIn("Watch: ESPN", unfolded)
+            self.assertIn("Venue: Rocket Arena (Cleveland\\, OH)", unfolded)
 
     def test_total_outage_leaves_existing_output_untouched(self) -> None:
         def always_fail(url: str, *, allow_not_found: bool = False) -> dict | None:
@@ -274,7 +277,7 @@ class TestDeduplicationAndCompetitors(unittest.TestCase):
         self.assertIsNotNone(parsed)
         assert parsed is not None
         self.assertEqual(parsed.summary, "NFL: Super Bowl LXI")
-        self.assertEqual(parsed.location, "TBD")
+        self.assertIn("Watch: TBD", parsed.description)
 
 
 if __name__ == "__main__":

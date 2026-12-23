@@ -81,7 +81,6 @@ class CalendarEvent:
     start_utc: datetime
     end_utc: datetime
     summary: str
-    location: str
     description: str
     all_day: bool = False
 
@@ -489,7 +488,6 @@ def build_team_event(league: LeagueConfig, event: dict, now_utc: datetime) -> Ca
         start_utc=start_utc,
         end_utc=end_utc,
         summary=summary,
-        location=broadcast,
         description=_build_description(title, "Venue", venue, broadcast, time_tbd=time_tbd),
         all_day=time_tbd,
     )
@@ -597,7 +595,6 @@ def fetch_f1_events(now_utc: datetime) -> tuple[list[CalendarEvent], list[str]]:
                                 else start_utc + timedelta(hours=F1_DURATION_HOURS)
                             ),
                             summary=f"F1: {event_name}",
-                            location=broadcast,
                             description=_build_description(
                                 event_name, "Circuit", venue, broadcast, time_tbd=time_tbd
                             ),
@@ -649,7 +646,6 @@ def render_ics(calendar_name: str, events: list[CalendarEvent]) -> str:
                 f"DTSTAMP:{stamp}",
                 *dt_lines,
                 f"SUMMARY:{escape_ics(event.summary)}",
-                f"LOCATION:{escape_ics(event.location)}",
                 f"DESCRIPTION:{escape_ics(event.description)}",
                 "STATUS:CONFIRMED",
                 "TRANSP:TRANSPARENT",
